@@ -12,6 +12,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+__pycache__/
 
 # IDE / Editor
 *.iml
@@ -32,12 +33,20 @@ migrate_working_dir/
 build/
 **/build/
 linux/flutter/ephemeral/
+**/linux/flutter/ephemeral/
 windows/flutter/ephemeral/
+**/windows/flutter/ephemeral/
 
 # Gradle & Android build caches / local secrets
 .gradle/
 **/.gradle/
+**/.cxx/
 android/local.properties
+**/android/local.properties
+**/android/gradlew
+**/android/gradlew.bat
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/GeneratedPluginRegistrant.java
 android/app/debug/
 android/app/profile/
 android/app/release/
@@ -49,9 +58,13 @@ android/key.properties
 app.*.symbols
 app.*.map.json
 
-# Packaging / release outputs (built by CI)
-AppDir/usr/
+# Packaging / release outputs & temporary local folders
+dist_linux/
+extracted/
+AppDir/
+**/AppDir/
 *.AppImage
+*.exe
 *.apk
 *.aab
 *.zip

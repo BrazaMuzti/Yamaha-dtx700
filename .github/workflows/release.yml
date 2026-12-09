@@ -2,6 +2,8 @@ name: Release Multi-Platform (Linux, Android, Windows)
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -16,6 +18,7 @@ permissions:
 
 env:
   APP_FILE_PREFIX: Yamaha_DTX700_Studio
+  PROJECT_DIR: .
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -24,6 +27,9 @@ jobs:
   build-linux:
     name: Build Linux (AppImage)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,12 +59,13 @@ jobs:
             libgtk-3-dev \
             libasound2-dev \
             liblzma-dev \
-            wget
+            wget \
+            file
 
       - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: 'stable'
           cache: true
 
       - name: Install Dart/Flutter dependencies
@@ -103,14 +110,14 @@ jobs:
           fi
           cp build/AppDir/dtx700_app.png build/AppDir/.DirIcon
 
-          wget -qO appimagetool-x86_64.AppImage \
+          wget -qO build/appimagetool-x86_64.AppImage \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool-x86_64.AppImage
+          chmod +x build/appimagetool-x86_64.AppImage
 
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
-            ./appimagetool-x86_64.AppImage build/AppDir "build/${OUT_NAME}"
+            ./build/appimagetool-x86_64.AppImage build/AppDir "build/${OUT_NAME}"
 
-          echo "artifact_path=build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "artifact_path=${PROJECT_DIR}/build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Linux release artifact
         uses: actions/upload-artifact@v4
@@ -125,6 +132,9 @@ jobs:
   build-android:
     name: Build Android (APK)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -149,10 +159,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Flutter (stable)
+      - name: Setup Flutter (3.29.3 for Gradle 8.10.2 / AGP 8.7.0)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.29.3'
+          channel: 'stable'
           cache: true
 
       - name: Install Dart/Flutter dependencies
@@ -168,7 +179,7 @@ jobs:
           TAG="${{ steps.meta.outputs.tag }}"
           OUT_NAME="${APP_FILE_PREFIX}-${TAG}-Android.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "build/${OUT_NAME}"
-          echo "artifact_path=build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
+          echo "artifact_path=${PROJECT_DIR}/build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Upload Android release artifact
         uses: actions/upload-artifact@v4
@@ -183,6 +194,9 @@ jobs:
   build-windows:
     name: Build Windows (x64 ZIP)
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -205,7 +219,7 @@ jobs:
       - name: Setup Visual Studio Developer Environment
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Setup Flutter
+      - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -226,7 +240,7 @@ jobs:
           $outPath = "build/$outName"
           if (Test-Path $outPath) { Remove-Item $outPath -Force }
           Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath $outPath -Force
-          "artifact_path=$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "artifact_path=${env:PROJECT_DIR}/$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Upload Windows release artifact
         uses: actions/upload-artifact@v4
@@ -242,6 +256,10 @@ jobs:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
     needs: [build-linux, build-android, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -263,7 +281,7 @@ jobs:
       - name: Download all platform artifacts
         uses: actions/download-artifact@v4
         with:
-          path: release-assets
+          path: ${{ env.PROJECT_DIR }}/release-assets
           merge-multiple: true
 
       - name: List release assets
@@ -276,6 +294,6 @@ jobs:
           name: "Yamaha DTX700 Studio & Touch ${{ steps.meta.outputs.tag }}"
           generate_release_notes: true
           files: |
-            release-assets/*.AppImage
-            release-assets/*.apk
-            release-assets/*.zip
+            ${{ env.PROJECT_DIR }}/release-assets/*.AppImage
+            ${{ env.PROJECT_DIR }}/release-assets/*.apk
+            ${{ env.PROJECT_DIR }}/release-assets/*.zip
