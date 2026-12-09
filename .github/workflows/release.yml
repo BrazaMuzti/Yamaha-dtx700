@@ -180,30 +180,58 @@ jobs:
   # ---------------------------------------------------------------------------
   # Job 3: Windows x64 Portable ZIP
   # ---------------------------------------------------------------------------
-build-windows:
+  build-windows:
+    name: Build Windows (x64 ZIP)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Setup Flutter
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif ("${{ github.event.inputs.tag }}" -ne "") {
+            $tag = "${{ github.event.inputs.tag }}"
+          } else {
+            $verLine = (Get-Content pubspec.yaml | Select-String -Pattern '^version:\s*([^\+\s]+)' | Select-Object -First 1)
+            $ver = if ($verLine) { $verLine.Matches[0].Groups[1].Value } else { "1.2.0" }
+            $tag = "v$ver"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.3' # Sesuaikan dengan versi Flutter yang stabil untuk proyek Anda
-          channel: 'stable'
+          channel: stable
+          cache: true
 
-      - name: Install dependencies
-        working-directory: dtx700_app
+      - name: Install Dart/Flutter dependencies
         run: flutter pub get
 
-      - name: Build Windows
-        working-directory: dtx700_app
-        run: |
-          flutter config --enable-windows-desktop
-          flutter build windows --release
+      - name: Build Windows release
+        run: flutter build windows --release
 
-      - name: Package Windows ZIP
-        working-directory: dtx700_app/build/windows/x64/runner/Release
-        run: Compress-Archive -Path * -DestinationPath ../../../../../../Yamaha-DTX-Tools-700-Windows.zip
+      - name: Archive Windows x64 release ZIP
+        id: pkg
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $outName = "${env:APP_FILE_PREFIX}-${tag}-Windows-x64.zip"
+          $outPath = "build/$outName"
+          if (Test-Path $outPath) { Remove-Item $outPath -Force }
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath $outPath -Force
+          "artifact_path=$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload Windows release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: ${{ steps.pkg.outputs.artifact_path }}
+          if-no-files-found: error
+
   # ---------------------------------------------------------------------------
   # Publish all 3 platform binaries to GitHub Releases
   # ---------------------------------------------------------------------------
