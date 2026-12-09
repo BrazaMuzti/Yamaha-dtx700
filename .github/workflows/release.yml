@@ -1,0 +1,250 @@
+name: Release Multi-Platform (Linux, Android, Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag version (e.g. v1.2.0)'
+        required: false
+        default: 'v1.2.0'
+
+permissions:
+  contents: write
+
+env:
+  APP_FILE_PREFIX: Yamaha_DTX700_Studio
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1: Linux x86_64 AppImage
+  # ---------------------------------------------------------------------------
+  build-linux:
+    name: Build Linux (AppImage)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ github.event.inputs.tag }}" ]]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            VER=$(grep -E '^version:' pubspec.yaml | head -n1 | awk '{print $2}' | cut -d'+' -f1)
+            TAG="v${VER:-1.2.0}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libasound2-dev \
+            liblzma-dev \
+            wget
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart/Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Linux release bundle
+        run: flutter build linux --release
+
+      - name: Package Linux AppImage
+        id: pkg
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_NAME="${APP_FILE_PREFIX}-${TAG}-Linux-x86_64.AppImage"
+
+          rm -rf build/AppDir
+          mkdir -p build/AppDir/usr/bin
+          cp -r build/linux/x64/release/bundle/* build/AppDir/usr/bin/
+
+          cat << 'EOF' > build/AppDir/AppRun
+          #!/bin/bash
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          export LD_LIBRARY_PATH="${HERE}/usr/bin/lib:${LD_LIBRARY_PATH}"
+          exec "${HERE}/usr/bin/dtx700_app" "$@"
+          EOF
+          chmod +x build/AppDir/AppRun
+
+          cat << 'EOF' > build/AppDir/dtx700_app.desktop
+          [Desktop Entry]
+          Name=Yamaha DTX700 Studio & Touch
+          Comment=Yamaha DTX700 Drum Module Editor, Librarian, External WAV Sampler & MIDI Studio
+          Exec=dtx700_app
+          Icon=dtx700_app
+          Type=Application
+          Categories=AudioVideo;Music;
+          EOF
+
+          if [[ -f AppDir/dtx700_app.png ]]; then
+            cp AppDir/dtx700_app.png build/AppDir/dtx700_app.png
+          else
+            cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png build/AppDir/dtx700_app.png
+          fi
+          cp build/AppDir/dtx700_app.png build/AppDir/.DirIcon
+
+          wget -qO appimagetool-x86_64.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
+            ./appimagetool-x86_64.AppImage build/AppDir "build/${OUT_NAME}"
+
+          echo "artifact_path=build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Linux release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: ${{ steps.pkg.outputs.artifact_path }}
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Job 2: Android Release APK
+  # ---------------------------------------------------------------------------
+  build-android:
+    name: Build Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ github.event.inputs.tag }}" ]]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            VER=$(grep -E '^version:' pubspec.yaml | head -n1 | awk '{print $2}' | cut -d'+' -f1)
+            TAG="v${VER:-1.2.0}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart/Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Android release APK
+        run: flutter build apk --release
+
+      - name: Rename Android APK for release
+        id: pkg
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_NAME="${APP_FILE_PREFIX}-${TAG}-Android.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/${OUT_NAME}"
+          echo "artifact_path=build/${OUT_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Android release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: ${{ steps.pkg.outputs.artifact_path }}
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Job 3: Windows x64 Portable ZIP
+  # ---------------------------------------------------------------------------
+build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3' # Sesuaikan dengan versi Flutter yang stabil untuk proyek Anda
+          channel: 'stable'
+
+      - name: Install dependencies
+        working-directory: dtx700_app
+        run: flutter pub get
+
+      - name: Build Windows
+        working-directory: dtx700_app
+        run: |
+          flutter config --enable-windows-desktop
+          flutter build windows --release
+
+      - name: Package Windows ZIP
+        working-directory: dtx700_app/build/windows/x64/runner/Release
+        run: Compress-Archive -Path * -DestinationPath ../../../../../../Yamaha-DTX-Tools-700-Windows.zip
+  # ---------------------------------------------------------------------------
+  # Publish all 3 platform binaries to GitHub Releases
+  # ---------------------------------------------------------------------------
+  publish-release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-linux, build-android, build-windows]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ github.event.inputs.tag }}" ]]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            VER=$(grep -E '^version:' pubspec.yaml | head -n1 | awk '{print $2}' | cut -d'+' -f1)
+            TAG="v${VER:-1.2.0}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets/
+
+      - name: Upload binaries to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Yamaha DTX700 Studio & Touch ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            release-assets/*.AppImage
+            release-assets/*.apk
+            release-assets/*.zip

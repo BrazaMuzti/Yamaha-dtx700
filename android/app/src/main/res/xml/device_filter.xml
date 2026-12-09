@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Yamaha Corporation USB Vendor ID (0x0499 = 1177) — covers DTX700 / DTX502 / DTX900 -->
+    <usb-device vendor-id="1177" />
+    <!-- Standard USB Audio Class (1) / MIDI Streaming Subclass (3) -->
+    <usb-device class="1" subclass="3" />
+</resources>

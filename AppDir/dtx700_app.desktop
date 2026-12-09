@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Yamaha DTX700 Studio
+Exec=dtx700_app
+Icon=dtx700_app
+Type=Application
+Categories=AudioVideo;Music;
