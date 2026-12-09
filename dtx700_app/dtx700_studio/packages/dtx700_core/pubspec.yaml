@@ -1,0 +1,10 @@
+name: dtx700_core
+description: >-
+  Pure-Dart core for DTX700 Studio & Touch: SysEx protocol codec,
+  .kit700 container parser, bulk-dump request builder, and the
+  WAV import DSP pipeline (trim/normalize/resample/dither).
+version: 0.1.0
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dev_dependencies:
+  test: ^1.25.0

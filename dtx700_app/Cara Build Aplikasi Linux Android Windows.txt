@@ -1,0 +1,197 @@
+Linux: /home/indranm/Proyek/Yamaha_DTX700_Tools/AppDir/usr/bin/dtx700_app
+Andoir:
+Windows:
+===========LINUX==============
+
+cd ~/Proyek/Yamaha_DTX700_Tools/dist_linux
+
+# 1. Pastikan folder AppDir/usr/bin ada dan berisi hasil build terbaru
+mkdir -p AppDir/usr/bin
+rm -rf AppDir/usr/bin/*
+cp -r ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/build/linux/x64/release/bundle/* AppDir/usr/bin/
+
+# 2. Buat file peluncur AppRun di root AppDir
+printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "${0}")")"\nexport LD_LIBRARY_PATH="$HERE/usr/bin/lib:$LD_LIBRARY_PATH"\nexec "$HERE/usr/bin/dtx700_app" "$@"\n' > AppDir/AppRun
+chmod +x AppDir/AppRun
+
+# 3. Buat file dtx700_app.desktop di root AppDir
+printf '[Desktop Entry]\nName=Yamaha DTX700 Studio\nExec=dtx700_app\nIcon=dtx700_app\nType=Application\nCategories=AudioVideo;Music;\n' > AppDir/dtx700_app.desktop
+
+# 4. Salin ikon aplikasi ke root AppDir (jika belum ada, buat PNG 256x256 cadangan)
+if test -f ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    cp ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png AppDir/dtx700_app.png
+else
+    python3 -c "import zlib, struct; w=256; h=256; raw=b''.join(b'\x00'+b'\x00\xe5\xff\xff'*w for _ in range(h)); chunk=lambda t,d: struct.pack('!I',len(d))+t+d+struct.pack('!I',zlib.crc32(t+d)&0xffffffff); open('AppDir/dtx700_app.png','wb').write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))"
+end
+
+# 5. Kompilasi menjadi satu file .AppImage
+ARCH=x86_64 ./appimagetool-x86_64.AppImage AppDir Yamaha_DTX700_Studio-x86_64.AppImage
+chmod +x Yamaha_DTX700_Studio-x86_64.AppImage
+
+Hasil Linux: Yamaha_DTX700_Tools/AppDir/usr/bin/
+
+++++++++++++++++++++++ANDROID+++++++++++++++++++++++++
+# 1. Hentikan seluruh daemon Gradle yang sedang berjalan agar file cache tidak terkunci
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/android
+./gradlew --stop
+
+# 2. Hapus cache metadata kotlin-dsl yang rusak
+rm -rf ~/.gradle/caches/8.10.2/kotlin-dsl
+rm -rf ~/.gradle/caches/transforms-*
+rm -rf ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/android/.gradle
+
+# 3. Kembali ke folder proyek dan jalankan build APK
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+++++++++++++++++++++++ANDROID+++++++++++++++++++++++++
+=======ANDROID======== kode lama
+# 1. Hapus cache Gradle yang gagal mem-build kotlin-dsl
+rm -rf ~/.gradle/caches/
+rm -rf ~/Proyek/Yamaha_DTX700_Tools/dtx700_app/android/.gradle
+
+# 2. Bersihkan build lama dan unduh ulang dependensi
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter clean
+flutter pub get
+
+# 3. Kompilasi menjadi file .apk rilis
+flutter build apk --release
+======================
+# 1. Setujui seluruh lisensi Android SDK (termasuk NDK 27.0.12077973) menggunakan sudo
+yes | sudo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses
+
+# (Catatan: Jika lokasi sdkmanager berbeda di CachyOS, gunakan pencarian otomatis di bawah ini):
+yes | sudo (find /opt/android-sdk -name "sdkmanager" | head -n 1) --sdk_root=/opt/android-sdk --licenses
+
+# 2. Pastikan izin baca folder licenses terbuka untuk user biasa
+sudo chmod -R a+rX /opt/android-sdk/licenses
+
+# 3. Lanjutkan build APK
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+======================= MULAI DISINI
+# 1. Buat folder licenses dan berikan hak akses baca/tulis sementara
+sudo mkdir -p /opt/android-sdk/licenses
+
+# 2. Cari path sdkmanager yang terpasang dan setujui semua lisensi
+set SDKMGR (find /opt/android-sdk -name "sdkmanager" 2>/dev/null | head -n 1)
+if test -n "$SDKMGR"
+    echo "Menjalankan: $SDKMGR"
+    yes | sudo "$SDKMGR" --sdk_root=/opt/android-sdk --licenses
+else
+    # Jika cmdline-tools belum terpasang di CachyOS, instal dari AUR/pacman lalu ulangi
+    echo "sdkmanager tidak ditemukan di /opt/android-sdk, membuat file lisensi standar..."
+    printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e" | sudo tee /opt/android-sdk/licenses/android-sdk-license > /dev/null
+    printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910" | sudo tee /opt/android-sdk/licenses/android-sdk-preview-license > /dev/null
+end
+
+# 3. Pastikan semua user bisa membaca folder licenses & /opt/android-sdk
+sudo chmod -R a+rX /opt/android-sdk/licenses
+
+# 4. Jalankan build APK kembali
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+===========================
+# 1. Berikan kepemilikan /opt/android-sdk ke user Anda (indranm) agar Gradle bisa menulis lisensi & mengunduh NDK
+sudo chown -R $USER:$USER /opt/android-sdk
+
+# 2. Setujui seluruh lisensi Android SDK (termasuk NDK 27.0.12077973) melalui Flutter
+yes | flutter doctor --android-licenses
+
+# 3. Jalankan kompilasi APK kembali
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+===========================Opsi 1: Instal via AUR (paru / yay di CachyOS)
+# 1. Instal cmdline-tools dari AUR
+yay -S --needed android-sdk-cmdline-tools-latest
+
+# 2. Pastikan kepemilikan /opt/android-sdk tetap pada user Anda
+sudo chown -R $USER:$USER /opt/android-sdk
+
+# 3. Setujui seluruh lisensi Android SDK (termasuk NDK 27.0.12077973)
+yes | flutter doctor --android-licenses
+
+# 4. Build APK
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+===========================Opsi 2: Unduh & Pasang Langsung dari Google (Jika tidak ingin kompilasi AUR) MULAI DARI SINI
+# 1. Unduh commandlinetools Linux terbaru dari Google
+cd /tmp
+curl -L -o cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+
+# 2. Ekstrak dan susun ke struktur direktori standar Android SDK
+mkdir -p /opt/android-sdk/cmdline-tools
+unzip -q cmdline-tools.zip -d /tmp/cmdline-extract
+rm -rf /opt/android-sdk/cmdline-tools/latest
+mv /tmp/cmdline-extract/cmdline-tools /opt/android-sdk/cmdline-tools/latest
+rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-extract
+
+# 3. Setujui seluruh lisensi (termasuk NDK)
+yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses
+
+# 4. Jalankan build APK
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+-----------------------------
+Cara Build Menjadi .apk (Android USB OTG)
+Anda bisa melakukan build .apk langsung dari terminal di CachyOS Linux (selama Android SDK & JDK sudah terpasang di Flutter):
+
+Verifikasi kesiapan toolchain Android:
+
+Cuplikan kode:
+
+flutter doctor
+
+(Pastikan bagian Android toolchain bercentang hijau [✓]. Jika belum terpasang di CachyOS, instal melalui paket android-sdk, android-sdk-platform-tools, android-sdk-build-tools, dan jdk17-openjdk lalu jalankan flutter doctor --android-licenses).
+
+Kompilasi menjadi file .apk rilis:
+
+Cuplikan kode:
+
+cd ~/Proyek/Yamaha_DTX700_Tools/dtx700_app
+flutter build apk --release
+
+Lokasi hasil file .apk:
+File siap instal akan terbentuk di:~/Proyek/Yamaha_DTX700_Tools/dtx700_app/build/app/outputs/flutter-apk/app-release.apk(Anda dapat menyalin dan me-rename-nya menjadi Yamaha_DTX700_Studio-v1.2.0.apk, lalu instal di HP/Tablet Android dan sambungkan ke modul DTX700 menggunakan kabel USB OTG).
+
+=========WINDOWS============
+
+3. Cara Build Menjadi .exe (Windows)
+Karena Flutter mewajibkan kompilasi desktop Windows dilakukan secara native di lingkungan Windows (menggunakan Visual Studio C++ Build Tools), Anda memiliki dua pilihan mudah:
+
+Opsi A: Build Otomatis via GitHub Actions (Tanpa Perlu Instal Windows / Dual Boot)
+Jika proyek sudah Anda unggah ke repositori GitHub Anda ([https://github.com/BrazaMuzti/](https://github.com/BrazaMuzti/)):
+
+name: Build Windows EXE
+on: [push, workflow_dispatch]
+jobs:
+  build_windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - working-directory: dtx700_app
+        run: |
+          flutter pub get
+          flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yamaha_DTX700_Studio_Windows
+          path: dtx700_app/build/windows/x64/runner/Release/
+
+Setiap kali Anda melakukan git push, server cloud Windows milik GitHub akan otomatis mengompilasi aplikasi dan menyediakan file ZIP berisi dtx700_app.exe beserta seluruh file .dll-nya di tab Actions → Artifacts untuk langsung diunduh.
+
+Opsi B: Build Langsung di PC/Laptop Windows
+Pastikan Flutter SDK dan Visual Studio 2022 (dengan komponen Desktop development with C++) sudah terpasang di Windows.
+
+Buka PowerShell/CMD di dalam folder proyek dtx700_app, lalu jalankan:
+
+PowerShell
+flutter config --enable-windows-desktop
+flutter pub get
+flutter build windows --release
+
+
+Ambil seluruh isi folder build\windows\x64\runner\Release\ (jangan hanya mengambil file dtx700_app.exe sendirian, karena file flutter_windows.dll dan folder data\ di sebelahnya wajib ikut serta dalam satu folder saat dijalankan di Windows).

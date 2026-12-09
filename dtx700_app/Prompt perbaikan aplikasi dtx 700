@@ -1,0 +1,154 @@
+1. saya pilih kit U01:DTX700, ternyata di modul respon Kit ke 01DTX700.
+berarti U01:DTX700 ini buakn user, tetapi preset kit pabrik.
+untuk preset kit pabrik lainnya belum terdeteksi dan yang user belum terdeteksi.
+2. untuk voice sudah sesuai dari "kick-efx", tetapi "mldy" melody
+ masih salah di module "Voicecategory:??? & voice number: (nomor berjalan tetapi satu suara)"."Wave" melody
+ masih salah di module "Voicecategory:??? & voice number: (nomor 1: SongConga, Song2: Songbongo, - song012:song retro )". sepertinya mldy & wave salah code ya?
+3.  Kit Edit mixer, saat menggunakan desktop kecil, terdapat channel yang tersembunyi di layar, buatkan scroll dan tombol fit/normal layar
+4. Kit Edit , Effect: EQ & Comp: fungsikan tombol grafik yang dapat digeser x & y. dan jika di klik tahan di area sekitar bisa di drag.
+5. Kit Edit , Effect, "insertion" belum berfungsi.
+6. Kit Edit, Mixer, "Vol. & Pan, Ambience, Fx Send" fungsikan tombol grafik yang dapat digeser x & y. dan jika di klik tahan di area sekitar bisa di drag.
+7. Nama Di aplikasi: FX1 Type, di module: Chorus. perbaiki susunannya mulai: G Chorus - Tempo Flanger.
+8. Nama Di aplikasi: Ambience, di module: Reverb. perbaiki susunannya mulai: R3 Hall - SPX Stage.
+9.Nama Di aplikasi: Master, di module: Variation. perbaiki susunannya mulai: R3 Hall - SPX Stage. Lebih cocok namanya disamakan dengan module?
+Ambience, FX1 Type,Master : sepertinya semua yang berada di tampilan ini belum berfungsi.
+10. dari ke 3 "Ambience, FX1 Type,Master" terdapat sesuai dengan dtx700_en_dl_a0.pdf dan module: Chorus, Reverb, Variation. perbaiki supaya berfungsi!
+11. Mixer tab bawah: "Master EQ" berlum berfungsi. terdapat sesuai dengan dtx700_en_dl_a0.pdf dan di module: susunannya : Gain, Freq, Q, SHape.
+12. sepertinya yang belum ada di aplikasi sesuai di module menu,utility:
+a. General: Master volume, master tune, PanDepth, AuxOutSel, Playcount, AutoPowerOff, LCD Mode.
+b. pad: PadFunc (CC Ch, CC Val), FootclosePos, FootSplashSens, HH-KickVelSens, CymbalChokeRate.
+c. Effect SW : Variation, Chorus, Reverb, SnareBuzz, Ressonance. semuanya pilihan (enable/disable)
+d. MIDI: Midi IN/OUT, ThruPort, LocalCtrl, MIDI Sync, Clockout, SeqCtrl, Merge, Rcv10ch, RcvPC, RcvPC10ch, PolyAfter, SendHH, DeviceNo.
+
+1. Ternyata dalam aplikasi tab "User Kit (U01-60) adalah (U01-50) Preset Kit Pabrikan dan (U51-60) adalah user kit. Pindahkan (U01-60) ke Preset Kit (P001-P050).
+2. Kit Edit, Edit Kit, Layer Sound. buatkan tombol save, jika tombol exit "X", terdapat pilihan save, discard (berarti menggagalkan pilihan dan kembalikan seperti sebelumnya).
+3. apakah di aplikasi sudah tersedia seperti di modul menu MIDI, Assign. MessageType: Note, CC, PC, Start.
+A.Note:
+a. a. Mode:stack, alternatem, hold.
+b. Note: "Off, C#-2/1, D-2 /2, D#-2/3,..., F#8/126, skip"
+dan c. Midi Ch, GateTime, RcvKeyOff, TrgLink, MaskTIme, VelLimitLo, VelLimitHi, VelCrossFade, TrgVel, TrgMonoPoly, TrgAltGrp.
+B. CC: CC No., CC Val, MIDI Ch.
+C. PC: MSB, LSB, PC, Midi Ch
+D. Start
+E. Continue
+F. Stop
+4. di modul untuk menambahkan layer di menu MIDI, Assign.
+Kit Edit, Edit Kit, Layer Sound. Saat diaplikasi mengaktifkan Layer B, C, D. di module belum terdeteksi layer tambahan. di modul untuk menambahkan layer di menu MIDI, Assign. Note.
+Note: "Off, C#-2/1, D-2 /2, D#-2/3,..., F#8/126, skip" jika dibuatkan penempatan ke note ini akan membuat layer baru. buatkan papan nama jika terdapat note yang sudah tersedia terisi maka munculkan nama. (disini saya suka bingung jika menggunakan module dalam menempatkan suara yang sudah & belum terisi, diciptakannya aplikasi lebih terlihat mudah).
+
+1. Menu Kit Edit, Edit Kit, Mixer (tab atas), Vol. & Pan. disana terdapat 15 pads: Snare, Tom1,..., HHKick.
+yang muncul hanya beberapa pad. tampilkan semua pads. termasuk pilihan layer A / B / C /D dan channel dapat disetting ui, seperti menjadikan 2-3 kolom, dapat menyembunyikan channel jika tidak digunakan. tampilannya bisa muat dalam satu layar untuk linux & windows, untuk android bisa menambahkan scroll.
+2. Menu Mixer (Tab bawah) buatkan mixer pads dari beberapa gabungan sesuai kategori pads (seperti slider select karena kurang lengkap jadi buatkan kembali di aplikasi), atau mungkin bisa custom channel pad, . contoh gabungan pads Snare: Snare Head + OpRm, Snare clRm, Hi-hat: Cl, Op, Ft, Sp.
+3. menu Kit Edit, edit kit, layer sound. saat memilih select voice (esuai dengan durasi maksimal, jika memilih yang lain otomatis stop).
+4. menu Details: Wave & External WaV Sampler Bank. buatkan tombol dapat dimainkan (sesuai dengan durasi maksimal, jika memilih yang lain otomatis stop)
+5. menu Details, Song: perbaiki belum terhubung dengan module. Tambahkan tombol play, stop, rec.(cocoknya di menu song atau buat baru?) tambahkan fitur membuka audio untuk backing track. hingga dapat di export.
+6. tambahkan zoom perbesar & perkecil keseluruhan ui
+
+1. Menu Kit Edit, Edit Kit, Mixer (tab atas), Vol. & Pan. disana terdapat 15 pads: Snare, Tom1,..., HHKick. Tambahkan semua channel dan grupkan (atau 1 channel terdapat 3 pilihan) contoh: Snare Head, Snare OpRm, ClRm., dan pilihan dapat menampilkan semua channel.
+2.  Kit Edit, Edit Kit, Mixer, Tambahkan Tombol Reset default pabrik atau kembalikan saat pertama membuka di: Vol & Pan (masing-masing channel & masing-masing layer), Reverb, Chorus, Variation. di setiap channel atau effect tersebut.
+3. Kit Edit, Edit Kit, Mixer: Reverb, Chorus, Variation. supaya muat semua tampilan di layar, tampilan fader sepertinya bisa menjadi 4 kolom,
+4. Tampilan Trigger Edit juga seperti Kit Edit. individual pad dapat diposisikan kiri, tengah kanan.
+5. Untuk keseluruhan gui utamakan masuk layar window contoh: 1440x900
+
+1. menu Kit Edit, edit kit, layer sound. saat memilih select voice sepertinya saat klik muncul 2 suara . suara itu setiap kategori semua sama contoh (kick, saat pilih voice semuanya voice yang sama, sepertinya bukan dari suara module tetapi dari aplikasi midi) tolong hapus, perbaiki suara ! ,tambahkan stop preview.
+2. Kit Edit, edit kit, mixer, tombol bagian "Kit Volume, Layer A, B, C, D." tetapkan jadi header tetap muncul. "Volume & pan" setiap channel belum berfungsi, saat dibunyikan qwerty atau pad otomatis memindahkan zone (contoh Snare: Head, OpRm, ClRm).
+3. Sepertinya menu mixer (tab bawah) Group & Custom Mixer.  perlu dihapus? takutnya error bentrol karena sudah tersedia di Kit Edit, mixer.
+4. Kit Edit, edit kit, individual pad, layer sound. sepertinya tampilan terkadang error (dapat diklik tetapi tidak respon tampilan).
+
+1. Menu Kit Edit, edit kit, mixer, bagian "Volume & pan" (Kick, Snare, Tom1, Tom2, Tom3, Hi-hat) yang lainnya belum berfungsi sinkron dengan module, perbaiki!
+jika voice menggunakan .wav apakah kode "Volume & pan" nya sama dengan voice bawaan?
+2. Menu Kit Edit, edit kit, mixer, bagian "Reverb, Chorus, Variation" saat pad dan qwerty dimainkan, maka akan menyala.
+3. Menu Trigger tambahkan sinkronkan dengan module:
+a. Trigger Name,
+b. Pad (Terdapat 20 preset Trigger dan terdapat setiap PAD) :
+-Curve=Loud2, Loud1, normal, hard1, hard2,
+-PadType=KP125W/KP125, KP100, KP65, KU100, XP120/100 Snare, XP100/100 Tom, XP80 Snare, XP80 Tom, XP70 Snare, XP70 Tom, XP120/100/80 Snare, XP80/70 Tom, TP120/100 Snare, TP120/100 Tom, TP70S Snare, TP70S Tom, TP70S HiHat, TP70, TP65S Snare, TP65S Tom, TP65S Hat, TP65 PCY 155, PCY 135, PCY 150S, PCY 130S, PCY 130S/130, PCY 100, PCY 100 Hat, PCY 90, PCY65S/65, PCY155/135, RHH135, RHH130, DT50S(S) Snare, DT50S(S) Tom, DT50S(S) LoTom, DT50K, DT Snare, DT HiTom, DT LoTom, DT Kick, TRG Snare, TRG HiTom, TRG LoTom, TRG Kick.
+-Job: CopyPad, CopyTrg.
+4. Mixer (tab Bawah), Master EQ 5 Band Parametric. saat Cursor di titik point gunakan "scroll mouse" untuk mengubah knop "Q", Klik 2 kali untuk 0db.
+
+1. Menu Kit Edit, edit kit, mixer, bagian "Pad10 & Pad11" saat fader diubah sesuai tetapi tampilan ui tertukar.
+2. Menu About (Tentang Aplikasi) Tambahkan Versi dan tanggal terakhir di update.
+
+1. Kit Edit, Edit Kit, Individual Pad, Effect. "EQ", itu sebetulnya di module bagian menu "Kit EQ". Jika masing-masing Voice / Pad tidak mempunyai EQ, maka Hapus menu Kit Edit, Effect. "EQ" .
+2. Sepertinya "Transient, Comp" belum berfungsi dengan baik.
+2. dalam pdf terdapat keterangan "2.2.15 EG Attack Time (73). EG Attack Time messages are received but not transmitted." apakah "EG Attack Time" bisa diterima diubah menggunakan aplikasi?.
+3. Di modul terdapat menu kit, voice: Attack, Decay, Release, Filter, Q, VarSend(Dry), Chosend, RevSend, Moni/Poly, AltGroup, Slider sellect. di aplikasi belum tersedia, tambahkan di antara: EQ, Transient, Comp, Insertion.
+4. Menu Mixer (Tab bawah) Saat menggeserkan titik Master EQ 5-Band Parametric, buatkan untuk bisa merespon ke module.
+
+1. Menu Details, Kit Pad Song /Phrase Trigger. saat klik Test terdapat error. pengaruhnya saat memainkan klik pad berjalan sendiri tanpa klik play. adapun saat play terdapat popup muncul dilayar bawah "Play, Stop, Rec, Unpin Mini Transport Bar" perbaiki juga. mungkin lebih baik diterapkan di menu tersebut tanpa tersembunyi kembali.
+2. Menu Details, Midi -> Assign & Papan Note (0-127). dalam papan peta MIDI Note (0-127 Occupancy Board) Klik kiri untuk preview suara, dan klik kanan untuk mengkonfirmasi penempanan yang akan diterapkan (seperti klik kiri sebelumnya)
+3.
+
+1. Menu Details, Kit Pad Song /Phrase Trigger. saat klik Test masih terdapat error. saat saya klick Test (Play), lalu "stop test" terdapat bug pengaruhnya saat memainkan klik pad (qwerty) lalu malah error berjalan sendiri tanpa klik play. Tambahkan Tombol Aktifkan  / Matikan "semua Pad".
+
+Perbaikan UI untuk menghemat ruang dan Padatkan.
+1. Jika di android terdapat 3 tombol menu layar: Back, Show desktop, daftar menu. buatkan tidak dibelakangnya ( Aplikasi Tombol terhalang oleh 3 tombol).
+2. Menu kit Edit (Padatkan tombol-tombol Header):
+a. Posisi Tombol Pad sejajarkan Semua (Linux, ANdroid,Windows): Crash 1, Tom1, Rom2, Ride.
+b. Android (Tampilan Potrait) Tombol: Perkecil lagi sehingga sejajar = "Pad10, Pad11, Pad12, Ext Rim." dan "Hihat, Snare, Kick, Tom3, Crash2.".
+3. Android berlaku untuk semua (Tampilan Landscape) Semua Header Top sejajarkan Tombol: "Back, MIDI ,Kit Selection, Sync ON, Zoom, Tap,Sampler, qwerty, 3 titik menu" dan "Undo, Redo, Save,...,Midi Learn,Posisi Drum Pad:Kiri,Tengah,Kanan."
+4. Menu Kit Edit, Edit Kit. "Mixer tab atas" pindahken ke "Mixer tab bawah" tampilan awal sebelum "Master EQ" dengan nama tab "Mixer Edit". jadi menu ini hanya tab Individual Pad (tab perlu dihapus).
+5. Menu kit Edit, Edit Kit (Tampilan Potrait dan Landscape): Sama dengan poin 1, 2.a, 2.b, 3 (termasuk Tombol Drum Visual Mode, 36-Zone Matrix Mode).
+6. Menu Mixer, Mixer Edit. Begitu juga ini, Padatkan tombol-tombol Header (termasuk Tombol "Mixer, Vol. Pan, Reverb, Chorus, Veriation." dan "Kit Volume, Layer A, B, C, D, Reset layer, Grouped (15Pad), Showw all(36 Zones), 1,2,3 baris, channel, Normal Width dan Fit to screen. begitu juga dengan menu tab Padatkan tombol-tombol Header "Individual Pad, Mixer, Vol. & Pan, Reverb, Chorus, Variation"
+7. Berlaku untuk semua (Linux, ANdroid, Windows) saat mengubah nilai fader atau knop, buatkan tahan selama beberapa detik (mungkin dapat diatur di setting) untuk dapat mengubahnya. (meminimalisir saat scroll tanpa sengaja nilainya tergeser)
+8. ANdroid (Potrait) menu Mixer, Mixer Edit, Vol. & Pan: Tampilan Channel (Normal Width & Fit To Screen) buatkan baris lanjutan ke bawah (sepertinya cukut menjadi 3 baris)
+8. ANdroid menu Mixer, Mixer Edit (Reverb, Chorus, Variation) untuk fader buatkan pilihan (Potrait) 1-4 kolom, (landscape) 4-8 kolom dan "nama preset" digabung dengan header.
+9. Menu Trigger edit, Mixer, Details : sama seperti sebemlumnya, hemat ruang dan Padatkan isi ui (potrait & Landscape) terutama header
+10. Koneksi android dengan module belum terhubung. buatkan supaya terhubung!
+
+Perbaikan UI untuk menghemat ruang dan Padatkan Android
+1. (Landscape) Menu Kit Edit, Edit Kit, Layer Sound : buatkan tampilan lebih padat pada layar. Layer A, B, C, D : dapat menjadi 4 kolom. Header & Judul dapat digabung. Gabungkan baris "Test, Fader Key Velocity, Soft, Med, Hard"
+2. Menu Kit Edit, Edit Kit,  :
+a. (Potrait) "36-Zone Matrix Mode" Buatkan Scroll (hanya "Touch Pad" pada List Grid Mode).(Drum Kit Visual & List/Grid Mode) "Inst Selection & Tuning, Muffling, Layer sound, Effect / voice" selalu berada di ujung layar bawah.
+b. (Landscape) "Drum Visual Mode & 36-Zone Matrix Mode" posisi "Inst Selection" di sebelah kanan diatas "Tuning, Muffling, Layer sound, Effect / voice"
+3. (Landscape) Menu Kit Edit, Edit Kit, Effect, EG & Filter: Gabungkan "Judul + Layer A, B, C, D + Tab (Tengah): EG & Filter, Effect Send, Play Mode & Slider, Insetion/Variation".
+(Potrait) Menu Kit Edit, Edit Kit, Effect, EG & Filter: buatkan tampilan lebih padat pada layar. Gabungkan satu baris "Judul + Layer A, B, C, D". Perkecil ukuran knop. Amplifier Envelope (EG) dan Voice Filter : split 2 kolom.
+4. Menu Kit Edit, Edit Kit, Effect, Effect Send , Perkecil ukuran isi: VarSend, Chosend, RevSend.
+5. Menu Kit Edit, Edit Kit, Effect, Play Mode & Slider: Perkecil ukuran isi.
+6. Menu Kit Edit, Edit Kit, Effect, Insetion/Variation: Ukuran "Preset" jadikan 3 kolom. untuk (Landscape) Knop Depth dan isi "Real Parameter - Compressor" Tampilkan di layar kanan (sebelumnya tidak muncul di layar).
+7. Menu Trigger Edit:  Tampilan "Drum Touch Pad" buatkan "Drum Visual Mode & 36-Zone Matrix Mode"
+a. (Potrait) "Foot Close Position, Half-Open Offset, Foot Splash Sensitivity, HH Kick Velocity Sensitivity" buatkan jadi 2 kolom.
+b. (Landscape & Potrait) Tampilan "Drum Touch Pad" dengan "isi lainnya (Hi-Hat Controller & Callibration Monitor dan seterusnya)" buatkan menjadi 2 bagian yang berbeda. sehingga masing-masing ke 2 bagian tersebut dapat scroll.
+8. Menu Mixer:  Tampilan "Drum Touch Pad" buatkan "Drum Visual Mode & 36-Zone Matrix Mode". Tampilan "Drum Touch Pad" ini dapat disembunyikan. (fokus tampilan mixer)
+a. (Potrait) "Grouped, Show All" tombol (1,2,3 Baris) tambahkan Tampilan "Normal Width, Fit to Screen".
+b. (Potrait) "Show All" Tambahkan tombol Tampilan "Normal Width, Fit to Screen" seperti "Grouped"
+c. (Potrait) Gabungkan dalam satu baris dan split "Tab: Mixer Edit, Master EQ, Phone EQ + Vol. & Pan, Reverb, Chorus, Variation" . Gabungkan dalam satu baris "Kit Volume (Lebih Panjar) + "Layer A, B, C, D (Hanya A, B, C, D).
+d. (Landscape) Gabungkan dalam satu baris dan split "Tab: Mixer Edit, Master EQ, Phone EQ + Vol. & Pan, Reverb, Chorus, Variation + Kit Volume (Lebih Panjar) + "Layer A, B, C, D (Hanya A, B, C, D) + Reset Layer + Grouped, Show All, (1,2,3 baris, hide / show mixer channels).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
