@@ -20,6 +20,15 @@
 **Yamaha DTX700 Studio & Touch** adalah aplikasi pendamping modern yang dirancang untuk mempermudah pengelolaan, pengeditan parameter, pencadangan (*backup/bulk dump*), hingga pemrosesan sampel audio (`.WAV`) untuk modul drum elektrik **Yamaha DTX700** langsung dari perangkat desktop maupun ponsel Anda.
 
 ---
+## 📱 Tangkapan Layar
+
+<img width="300" alt="Yamaha dtx700 1" src="https://github.com/user-attachments/assets/cfef966d-26bb-4bfe-8f11-99e5d1e6c5dd" />
+<img width="300" alt="Yamaha dtx700 2" src="https://github.com/user-attachments/assets/a407896f-156f-4a15-97c3-85000756437c" />
+<img width="300" alt="Yamaha dtx700 3" src="https://github.com/user-attachments/assets/903d8b4a-dbb7-477c-a03f-5c660c186ae8" />
+<img width="300" alt="Yamaha dtx700 4" src="https://github.com/user-attachments/assets/350b924c-06d4-4e8a-983c-8bc7f24ca011" />
+<img width="330" alt="Yamaha dtx700 5" src="https://github.com/user-attachments/assets/40995f51-f90e-427f-b5cf-c0f312aaed4d" />
+<img width="300" alt="Yamaha dtx700 6" src="https://github.com/user-attachments/assets/f26dfd37-0392-4138-804d-2bccdd1c32a0" />
+---
 
 ## ✨ Fitur Utama
 
